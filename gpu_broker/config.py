@@ -64,6 +64,20 @@ def smallest_node_type_for(gpus: int) -> NodeType:
     return candidates[0]
 
 
+def node_type_for_footprint(job_gpus: int, team_footprint_gpus: int) -> NodeType:
+    """Size a new node to the team's current footprint, not just this one job.
+
+    ``team_footprint_gpus`` is what the team is already running plus what it has
+    waiting. A team with one occasional job gets the cheapest node that fits; a
+    busy team gets a bigger node its next jobs can pack onto. This matters
+    because nodes, not GPUs, are the scarce thing: with a 10-node cap, ten
+    ``gpu-s`` nodes give the whole company 10 GPUs, ten ``gpu-l`` give 80.
+    The per-GPU price premium for bigger nodes is small (at most 12.5%).
+    """
+    want = max(job_gpus, min(team_footprint_gpus, MAX_GPUS_PER_JOB))
+    return smallest_node_type_for(want)
+
+
 @dataclass
 class Config:
     """All tunable behaviour in one place.
@@ -76,6 +90,9 @@ class Config:
     # "fair": priority first, then max-min fair across teams, then FIFO.
     # "fifo": priority first, then strict submit order (the comparison baseline).
     fairness_policy: str = "fair"
+    # "footprint": size new nodes to the team's running + waiting GPUs (default).
+    # "smallest":  always the smallest node that fits the one job (naive baseline).
+    node_sizing: str = "footprint"
 
     # --- idle reaper ---
     # A node with nothing running for longer than this is terminated. The reaper

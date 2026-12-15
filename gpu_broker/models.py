@@ -63,6 +63,9 @@ class Job:
     node_id: Optional[str] = None            # node it runs (or is assigned to run) on
     assigned_node_id: Optional[str] = None   # a LAUNCHING node reserved for this job
     outcome: Optional[str] = None            # human-readable final note
+    # When the clock will end the running job. Stored (not just scheduled) so the
+    # completion timer can be re-armed after a restart.
+    expected_end_at: Optional[float] = None
 
     # --- simulation-only hooks (ignored by the live API) ---
     # The simulator/replay sets a planned duration + outcome so the clock can end
@@ -128,6 +131,9 @@ class Node:
     # launching a second node for work the first node will be able to hold.
     reserved_job_ids: Set[str] = field(default_factory=set)
     idle_since: Optional[float] = None  # when it last went empty (for the reaper)
+    # Set when the fairness policy asks this node to drain so another team can
+    # have its slot: no new jobs are placed here, running ones finish normally.
+    draining_for: Optional[str] = None
 
     def gpus_used(self, jobs_by_id) -> int:
         running = sum(jobs_by_id[j].gpus for j in self.running_job_ids)
@@ -155,4 +161,5 @@ class Node:
             "running_jobs": sorted(self.running_job_ids),
             "reserved_jobs": sorted(self.reserved_job_ids),
             "idle_since": self.idle_since,
+            "draining_for": self.draining_for,
         }

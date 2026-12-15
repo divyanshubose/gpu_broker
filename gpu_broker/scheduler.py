@@ -20,6 +20,9 @@ Policy summary (the "why" is in the README):
     ``vision`` submits over half of all jobs) from starving the small ones.
   - ``fifo``  — strict submission order. The baseline we compare against.
 
+* **Fair drain at the node cap** (``fair`` only). See :func:`choose_drain_victim`:
+  the heaviest team gives up a node by letting it empty — no job is killed.
+
 * **Placement.** Best-fit onto an existing node of the same team, preferring a
   node that is already READY (the job starts now) over one still LAUNCHING (it
   waits). Best-fit = the fitting node with the *fewest* spare GPUs, which packs
@@ -48,6 +51,8 @@ def job_can_use_node(job: Job, node: Node, jobs_by_id: Dict[str, Job], config: C
     if not node.is_alive:
         return False
     if node.team != job.team:  # the isolation rule
+        return False
+    if node.draining_for is not None:  # being emptied to hand its slot to another team
         return False
     if node.interruptible and not is_spot_eligible(job, config):
         return False
@@ -109,6 +114,54 @@ def pick_next_job(
             ),
         )
     raise ValueError(f"unknown fairness policy: {policy!r}")
+
+
+def choose_drain_victim(
+    waiting_team: str,
+    needed_gpus: int,
+    nodes: Iterable[Node],
+    jobs_by_id: Dict[str, Job],
+    team_gpus_in_use: Dict[str, int],
+) -> Optional[Node]:
+    """Fair-share at the node cap: which node should drain for ``waiting_team``?
+
+    Isolation means a team can only use its own nodes, so once the 10-node cap
+    is reached, fair *ordering* alone cannot help a small team — the big team
+    just keeps refilling its own GPUs. So when ``waiting_team`` is blocked at
+    the cap we pick one node from the team holding the most GPUs and stop
+    placing new work on it. Its running jobs finish normally (nothing is
+    killed); when it empties, its slot goes to the waiting team.
+
+    We only drain a team that would *still* hold more than the waiting team
+    after the hand-over, so two teams cannot ping-pong a node between them.
+    Among that team's nodes we pick the one expected to empty soonest, judged by
+    the estimates (the only thing the scheduler knows).
+    """
+    waiting_usage = team_gpus_in_use.get(waiting_team, 0) + needed_gpus
+    donors = [
+        (usage, team) for team, usage in team_gpus_in_use.items()
+        if team != waiting_team and usage > waiting_usage
+    ]
+    if not donors:
+        return None
+    _, donor_team = max(donors)
+
+    def expected_empty_at(node: Node) -> float:
+        ends = []
+        for jid in node.running_job_ids:
+            j = jobs_by_id[jid]
+            started = j.started_at if j.started_at is not None else 0.0
+            ends.append(started + j.estimated_sec)
+        return max(ends) if ends else 0.0
+
+    candidates = [
+        n for n in nodes
+        if n.is_alive and n.team == donor_team and n.state == NodeState.READY
+        and n.draining_for is None and not n.reserved_job_ids
+    ]
+    if not candidates:
+        return None
+    return min(candidates, key=lambda n: (expected_empty_at(n), n.id))
 
 
 def is_schedulable(job: Job) -> bool:
