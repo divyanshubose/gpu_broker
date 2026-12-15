@@ -1,0 +1,2 @@
+# Test-only dependencies. The core service itself uses only the standard library.
+pytest==9.2.0
