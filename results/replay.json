@@ -1,0 +1,1214 @@
+{
+  "cleaning": {
+    "rows_read": 494,
+    "timestamp_offset_converted_to_utc": 15,
+    "gpus_3_rounded_up_to_4": 1,
+    "rejected_gpus_16_exceeds_largest_node": 1
+  },
+  "runs": {
+    "fair": {
+      "config": {
+        "fairness_policy": "fair",
+        "node_sizing": "footprint",
+        "idle_reaper_minutes": 2.0,
+        "interruptible_enabled": false,
+        "seed": 1234
+      },
+      "jobs": 480,
+      "unfinished": 0,
+      "wait_minutes_overall": {
+        "count": 480,
+        "p50": 5.8,
+        "p90": 57.8,
+        "p95": 64.5,
+        "p99": 69.9,
+        "max": 75.2,
+        "within_10_min": 0.723
+      },
+      "wait_minutes_by_team": {
+        "forecast": {
+          "count": 64,
+          "p50": 0.0,
+          "p90": 6.9,
+          "p95": 7.3,
+          "p99": 7.9,
+          "max": 8.0,
+          "within_10_min": 1.0
+        },
+        "nlp": {
+          "count": 81,
+          "p50": 4.8,
+          "p90": 7.5,
+          "p95": 7.7,
+          "p99": 10.8,
+          "max": 21.9,
+          "within_10_min": 0.988
+        },
+        "platform": {
+          "count": 24,
+          "p50": 0.0,
+          "p90": 7.4,
+          "p95": 9.0,
+          "p99": 10.0,
+          "max": 10.3,
+          "within_10_min": 0.958
+        },
+        "speech": {
+          "count": 56,
+          "p50": 6.2,
+          "p90": 12.0,
+          "p95": 20.6,
+          "p99": 27.8,
+          "max": 32.4,
+          "within_10_min": 0.893
+        },
+        "vision": {
+          "count": 255,
+          "p50": 7.8,
+          "p90": 64.5,
+          "p95": 67.2,
+          "p99": 71.2,
+          "max": 75.2,
+          "within_10_min": 0.51
+        }
+      },
+      "wait_minutes_by_priority": {
+        "high": {
+          "count": 79,
+          "p50": 4.7,
+          "p90": 7.4,
+          "p95": 7.7,
+          "p99": 21.3,
+          "max": 21.9,
+          "within_10_min": 0.962
+        },
+        "normal": {
+          "count": 314,
+          "p50": 6.4,
+          "p90": 62.9,
+          "p95": 66.5,
+          "p99": 70.2,
+          "max": 72.8,
+          "within_10_min": 0.602
+        },
+        "low": {
+          "count": 87,
+          "p50": 4.4,
+          "p90": 7.7,
+          "p95": 9.6,
+          "p99": 31.3,
+          "max": 75.2,
+          "within_10_min": 0.943
+        }
+      },
+      "total_cost": 3236.28,
+      "cost_report": {
+        "window": {
+          "start": null,
+          "end": 1741547341.0012639
+        },
+        "total_cost": 3236.29,
+        "idle_cost": 985.17,
+        "utilisation": 0.6956,
+        "by_cause": {
+          "busy": 2251.12,
+          "startup": 102.8,
+          "idle": 875.65,
+          "minimum": 1.09,
+          "failed_launch": 5.62
+        },
+        "teams": [
+          {
+            "team": "speech",
+            "gpu_hours": 985.6,
+            "jobs_run": 56,
+            "cost": {
+              "busy": 1049.94,
+              "startup": 41.96,
+              "idle": 38.08,
+              "minimum": 0.01,
+              "failed_launch": 3.25
+            },
+            "total_cost": 1133.25,
+            "idle_cost": 83.31
+          },
+          {
+            "team": "vision",
+            "gpu_hours": 381.417,
+            "jobs_run": 255,
+            "cost": {
+              "busy": 410.52,
+              "startup": 21.09,
+              "idle": 307.76,
+              "minimum": 0.69,
+              "failed_launch": 2.12
+            },
+            "total_cost": 742.18,
+            "idle_cost": 331.66
+          },
+          {
+            "team": "nlp",
+            "gpu_hours": 369.317,
+            "jobs_run": 81,
+            "cost": {
+              "busy": 393.48,
+              "startup": 27.04,
+              "idle": 228.16,
+              "minimum": 0.25,
+              "failed_launch": 0.25
+            },
+            "total_cost": 649.18,
+            "idle_cost": 255.7
+          },
+          {
+            "team": "forecast",
+            "gpu_hours": 167.583,
+            "jobs_run": 64,
+            "cost": {
+              "busy": 180.65,
+              "startup": 10.17,
+              "idle": 167.09,
+              "minimum": 0.1,
+              "failed_launch": 0.0
+            },
+            "total_cost": 358.0,
+            "idle_cost": 177.35
+          },
+          {
+            "team": "platform",
+            "gpu_hours": 192.85,
+            "jobs_run": 24,
+            "cost": {
+              "busy": 216.53,
+              "startup": 2.54,
+              "idle": 134.56,
+              "minimum": 0.04,
+              "failed_launch": 0.0
+            },
+            "total_cost": 353.68,
+            "idle_cost": 137.15
+          }
+        ]
+      },
+      "stats": {
+        "jobs_submitted": 480,
+        "nodes_launched": 170,
+        "jobs_succeeded": 433,
+        "nodes_terminated_idle": 160,
+        "capacity_unavailable": 15,
+        "jobs_cancelled": 17,
+        "launch_failed": 4,
+        "jobs_failed": 30,
+        "submit_deduplicated": 13,
+        "blocked_at_node_cap": 14600,
+        "nodes_terminated_evicted": 3,
+        "fair_drains": 3,
+        "nodes_terminated_drained": 3
+      },
+      "sim_hours": 161.2
+    },
+    "fifo": {
+      "config": {
+        "fairness_policy": "fifo",
+        "node_sizing": "footprint",
+        "idle_reaper_minutes": 2.0,
+        "interruptible_enabled": false,
+        "seed": 1234
+      },
+      "jobs": 480,
+      "unfinished": 0,
+      "wait_minutes_overall": {
+        "count": 480,
+        "p50": 5.8,
+        "p90": 54.9,
+        "p95": 62.7,
+        "p99": 66.6,
+        "max": 67.7,
+        "within_10_min": 0.719
+      },
+      "wait_minutes_by_team": {
+        "forecast": {
+          "count": 64,
+          "p50": 0.0,
+          "p90": 7.2,
+          "p95": 7.6,
+          "p99": 7.9,
+          "max": 8.0,
+          "within_10_min": 1.0
+        },
+        "nlp": {
+          "count": 81,
+          "p50": 4.7,
+          "p90": 7.2,
+          "p95": 7.7,
+          "p99": 10.8,
+          "max": 21.9,
+          "within_10_min": 0.988
+        },
+        "platform": {
+          "count": 24,
+          "p50": 0.0,
+          "p90": 20.9,
+          "p95": 48.7,
+          "p99": 53.4,
+          "max": 53.6,
+          "within_10_min": 0.875
+        },
+        "speech": {
+          "count": 56,
+          "p50": 6.2,
+          "p90": 12.0,
+          "p95": 20.6,
+          "p99": 25.7,
+          "max": 27.7,
+          "within_10_min": 0.893
+        },
+        "vision": {
+          "count": 255,
+          "p50": 7.8,
+          "p90": 61.9,
+          "p95": 64.4,
+          "p99": 66.9,
+          "max": 67.7,
+          "within_10_min": 0.51
+        }
+      },
+      "wait_minutes_by_priority": {
+        "high": {
+          "count": 79,
+          "p50": 4.7,
+          "p90": 7.2,
+          "p95": 7.7,
+          "p99": 21.3,
+          "max": 21.9,
+          "within_10_min": 0.962
+        },
+        "normal": {
+          "count": 314,
+          "p50": 6.4,
+          "p90": 58.8,
+          "p95": 64.3,
+          "p99": 66.9,
+          "max": 67.7,
+          "within_10_min": 0.596
+        },
+        "low": {
+          "count": 87,
+          "p50": 4.4,
+          "p90": 7.7,
+          "p95": 13.7,
+          "p99": 54.9,
+          "max": 62.8,
+          "within_10_min": 0.943
+        }
+      },
+      "total_cost": 3245.08,
+      "cost_report": {
+        "window": {
+          "start": null,
+          "end": 1741547341.0012639
+        },
+        "total_cost": 3245.09,
+        "idle_cost": 994.31,
+        "utilisation": 0.6936,
+        "by_cause": {
+          "busy": 2250.78,
+          "startup": 102.52,
+          "idle": 885.06,
+          "minimum": 1.09,
+          "failed_launch": 5.62
+        },
+        "teams": [
+          {
+            "team": "speech",
+            "gpu_hours": 985.6,
+            "jobs_run": 56,
+            "cost": {
+              "busy": 1049.94,
+              "startup": 41.97,
+              "idle": 38.08,
+              "minimum": 0.01,
+              "failed_launch": 3.25
+            },
+            "total_cost": 1133.26,
+            "idle_cost": 83.32
+          },
+          {
+            "team": "vision",
+            "gpu_hours": 381.417,
+            "jobs_run": 255,
+            "cost": {
+              "busy": 410.52,
+              "startup": 21.69,
+              "idle": 306.52,
+              "minimum": 0.69,
+              "failed_launch": 2.12
+            },
+            "total_cost": 741.55,
+            "idle_cost": 331.03
+          },
+          {
+            "team": "nlp",
+            "gpu_hours": 369.317,
+            "jobs_run": 81,
+            "cost": {
+              "busy": 393.48,
+              "startup": 25.97,
+              "idle": 233.11,
+              "minimum": 0.25,
+              "failed_launch": 0.25
+            },
+            "total_cost": 653.06,
+            "idle_cost": 259.58
+          },
+          {
+            "team": "forecast",
+            "gpu_hours": 167.583,
+            "jobs_run": 64,
+            "cost": {
+              "busy": 180.31,
+              "startup": 10.26,
+              "idle": 172.79,
+              "minimum": 0.1,
+              "failed_launch": 0.0
+            },
+            "total_cost": 363.46,
+            "idle_cost": 183.15
+          },
+          {
+            "team": "platform",
+            "gpu_hours": 192.85,
+            "jobs_run": 24,
+            "cost": {
+              "busy": 216.53,
+              "startup": 2.63,
+              "idle": 134.56,
+              "minimum": 0.04,
+              "failed_launch": 0.0
+            },
+            "total_cost": 353.76,
+            "idle_cost": 137.23
+          }
+        ]
+      },
+      "stats": {
+        "jobs_submitted": 480,
+        "nodes_launched": 170,
+        "jobs_succeeded": 433,
+        "nodes_terminated_idle": 160,
+        "capacity_unavailable": 15,
+        "jobs_cancelled": 17,
+        "launch_failed": 4,
+        "jobs_failed": 30,
+        "submit_deduplicated": 13,
+        "blocked_at_node_cap": 14340,
+        "nodes_terminated_evicted": 6
+      },
+      "sim_hours": 161.2
+    },
+    "fair, smallest-node sizing": {
+      "config": {
+        "fairness_policy": "fair",
+        "node_sizing": "smallest",
+        "idle_reaper_minutes": 2.0,
+        "interruptible_enabled": false,
+        "seed": 1234
+      },
+      "jobs": 480,
+      "unfinished": 0,
+      "wait_minutes_overall": {
+        "count": 480,
+        "p50": 7.4,
+        "p90": 207.8,
+        "p95": 243.0,
+        "p99": 268.2,
+        "max": 280.5,
+        "within_10_min": 0.562
+      },
+      "wait_minutes_by_team": {
+        "forecast": {
+          "count": 64,
+          "p50": 5.4,
+          "p90": 8.0,
+          "p95": 16.3,
+          "p99": 20.5,
+          "max": 24.2,
+          "within_10_min": 0.906
+        },
+        "nlp": {
+          "count": 81,
+          "p50": 5.8,
+          "p90": 10.2,
+          "p95": 12.1,
+          "p99": 24.3,
+          "max": 30.7,
+          "within_10_min": 0.889
+        },
+        "platform": {
+          "count": 24,
+          "p50": 1.5,
+          "p90": 21.9,
+          "p95": 30.2,
+          "p99": 153.4,
+          "max": 189.8,
+          "within_10_min": 0.792
+        },
+        "speech": {
+          "count": 56,
+          "p50": 6.5,
+          "p90": 19.7,
+          "p95": 30.0,
+          "p99": 46.3,
+          "max": 46.8,
+          "within_10_min": 0.839
+        },
+        "vision": {
+          "count": 255,
+          "p50": 85.4,
+          "p90": 240.5,
+          "p95": 257.3,
+          "p99": 269.3,
+          "max": 280.5,
+          "within_10_min": 0.29
+        }
+      },
+      "wait_minutes_by_priority": {
+        "high": {
+          "count": 79,
+          "p50": 5.8,
+          "p90": 10.4,
+          "p95": 19.4,
+          "p99": 24.5,
+          "max": 30.7,
+          "within_10_min": 0.861
+        },
+        "normal": {
+          "count": 314,
+          "p50": 32.5,
+          "p90": 232.0,
+          "p95": 250.9,
+          "p99": 268.4,
+          "max": 270.5,
+          "within_10_min": 0.404
+        },
+        "low": {
+          "count": 87,
+          "p50": 6.0,
+          "p90": 16.0,
+          "p95": 38.2,
+          "p99": 202.5,
+          "max": 280.5,
+          "within_10_min": 0.862
+        }
+      },
+      "total_cost": 2748.05,
+      "cost_report": {
+        "window": {
+          "start": null,
+          "end": 1741547201.7099786
+        },
+        "total_cost": 2748.05,
+        "idle_cost": 477.2,
+        "utilisation": 0.8263,
+        "by_cause": {
+          "busy": 2270.85,
+          "startup": 98.14,
+          "idle": 372.08,
+          "minimum": 0.84,
+          "failed_launch": 6.12
+        },
+        "teams": [
+          {
+            "team": "speech",
+            "gpu_hours": 985.6,
+            "jobs_run": 56,
+            "cost": {
+              "busy": 1050.93,
+              "startup": 40.33,
+              "idle": 18.13,
+              "minimum": 0.37,
+              "failed_launch": 1.12
+            },
+            "total_cost": 1110.88,
+            "idle_cost": 59.95
+          },
+          {
+            "team": "vision",
+            "gpu_hours": 381.417,
+            "jobs_run": 255,
+            "cost": {
+              "busy": 419.95,
+              "startup": 20.48,
+              "idle": 92.92,
+              "minimum": 0.13,
+              "failed_launch": 2.25
+            },
+            "total_cost": 535.74,
+            "idle_cost": 115.79
+          },
+          {
+            "team": "nlp",
+            "gpu_hours": 369.317,
+            "jobs_run": 81,
+            "cost": {
+              "busy": 403.87,
+              "startup": 25.92,
+              "idle": 57.69,
+              "minimum": 0.34,
+              "failed_launch": 2.5
+            },
+            "total_cost": 490.32,
+            "idle_cost": 86.45
+          },
+          {
+            "team": "platform",
+            "gpu_hours": 192.85,
+            "jobs_run": 24,
+            "cost": {
+              "busy": 216.36,
+              "startup": 2.83,
+              "idle": 135.58,
+              "minimum": 0.0,
+              "failed_launch": 0.25
+            },
+            "total_cost": 355.03,
+            "idle_cost": 138.67
+          },
+          {
+            "team": "forecast",
+            "gpu_hours": 167.583,
+            "jobs_run": 64,
+            "cost": {
+              "busy": 179.74,
+              "startup": 8.58,
+              "idle": 67.76,
+              "minimum": 0.0,
+              "failed_launch": 0.0
+            },
+            "total_cost": 256.08,
+            "idle_cost": 76.34
+          }
+        ]
+      },
+      "stats": {
+        "jobs_submitted": 480,
+        "nodes_launched": 240,
+        "jobs_succeeded": 433,
+        "nodes_terminated_idle": 184,
+        "capacity_unavailable": 51,
+        "launch_failed": 7,
+        "fair_drains": 17,
+        "blocked_at_node_cap": 28334,
+        "nodes_terminated_evicted": 32,
+        "jobs_cancelled": 17,
+        "jobs_failed": 30,
+        "nodes_terminated_drained": 17,
+        "submit_deduplicated": 13
+      },
+      "sim_hours": 161.2
+    },
+    "fair, reaper 10 min": {
+      "config": {
+        "fairness_policy": "fair",
+        "node_sizing": "footprint",
+        "idle_reaper_minutes": 10,
+        "interruptible_enabled": false,
+        "seed": 1234
+      },
+      "jobs": 480,
+      "unfinished": 0,
+      "wait_minutes_overall": {
+        "count": 480,
+        "p50": 5.7,
+        "p90": 57.8,
+        "p95": 65.5,
+        "p99": 69.7,
+        "max": 77.9,
+        "within_10_min": 0.721
+      },
+      "wait_minutes_by_team": {
+        "forecast": {
+          "count": 64,
+          "p50": 0.0,
+          "p90": 7.2,
+          "p95": 7.7,
+          "p99": 7.8,
+          "max": 7.8,
+          "within_10_min": 1.0
+        },
+        "nlp": {
+          "count": 81,
+          "p50": 4.2,
+          "p90": 7.2,
+          "p95": 7.5,
+          "p99": 10.0,
+          "max": 17.7,
+          "within_10_min": 0.988
+        },
+        "platform": {
+          "count": 24,
+          "p50": 0.0,
+          "p90": 7.6,
+          "p95": 13.2,
+          "p99": 15.0,
+          "max": 15.2,
+          "within_10_min": 0.917
+        },
+        "speech": {
+          "count": 56,
+          "p50": 6.0,
+          "p90": 7.9,
+          "p95": 20.1,
+          "p99": 27.0,
+          "max": 28.9,
+          "within_10_min": 0.911
+        },
+        "vision": {
+          "count": 255,
+          "p50": 8.0,
+          "p90": 65.3,
+          "p95": 68.1,
+          "p99": 72.2,
+          "max": 77.9,
+          "within_10_min": 0.506
+        }
+      },
+      "wait_minutes_by_priority": {
+        "high": {
+          "count": 79,
+          "p50": 4.2,
+          "p90": 7.6,
+          "p95": 7.8,
+          "p99": 9.2,
+          "max": 13.0,
+          "within_10_min": 0.987
+        },
+        "normal": {
+          "count": 314,
+          "p50": 6.9,
+          "p90": 64.3,
+          "p95": 67.0,
+          "p99": 69.7,
+          "max": 73.8,
+          "within_10_min": 0.586
+        },
+        "low": {
+          "count": 87,
+          "p50": 0.8,
+          "p90": 7.2,
+          "p95": 7.8,
+          "p99": 32.7,
+          "max": 77.9,
+          "within_10_min": 0.966
+        }
+      },
+      "total_cost": 3385.6,
+      "cost_report": {
+        "window": {
+          "start": null,
+          "end": 1741547767.292164
+        },
+        "total_cost": 3385.59,
+        "idle_cost": 1134.26,
+        "utilisation": 0.665,
+        "by_cause": {
+          "busy": 2251.33,
+          "startup": 97.67,
+          "idle": 1025.97,
+          "minimum": 0.0,
+          "failed_launch": 10.63
+        },
+        "teams": [
+          {
+            "team": "speech",
+            "gpu_hours": 985.6,
+            "jobs_run": 56,
+            "cost": {
+              "busy": 1049.19,
+              "startup": 37.54,
+              "idle": 101.85,
+              "minimum": 0.0,
+              "failed_launch": 4.25
+            },
+            "total_cost": 1192.83,
+            "idle_cost": 143.64
+          },
+          {
+            "team": "vision",
+            "gpu_hours": 381.417,
+            "jobs_run": 255,
+            "cost": {
+              "busy": 410.91,
+              "startup": 21.52,
+              "idle": 328.8,
+              "minimum": 0.0,
+              "failed_launch": 6.38
+            },
+            "total_cost": 767.61,
+            "idle_cost": 356.7
+          },
+          {
+            "team": "nlp",
+            "gpu_hours": 369.317,
+            "jobs_run": 81,
+            "cost": {
+              "busy": 394.5,
+              "startup": 25.98,
+              "idle": 274.7,
+              "minimum": 0.0,
+              "failed_launch": 0.0
+            },
+            "total_cost": 695.18,
+            "idle_cost": 300.68
+          },
+          {
+            "team": "forecast",
+            "gpu_hours": 167.583,
+            "jobs_run": 64,
+            "cost": {
+              "busy": 180.2,
+              "startup": 9.95,
+              "idle": 182.67,
+              "minimum": 0.0,
+              "failed_launch": 0.0
+            },
+            "total_cost": 372.82,
+            "idle_cost": 192.62
+          },
+          {
+            "team": "platform",
+            "gpu_hours": 192.85,
+            "jobs_run": 24,
+            "cost": {
+              "busy": 216.53,
+              "startup": 2.68,
+              "idle": 137.95,
+              "minimum": 0.0,
+              "failed_launch": 0.0
+            },
+            "total_cost": 357.15,
+            "idle_cost": 140.62
+          }
+        ]
+      },
+      "stats": {
+        "jobs_submitted": 480,
+        "nodes_launched": 160,
+        "jobs_succeeded": 433,
+        "nodes_terminated_idle": 149,
+        "capacity_unavailable": 14,
+        "jobs_cancelled": 17,
+        "launch_failed": 5,
+        "jobs_failed": 30,
+        "submit_deduplicated": 13,
+        "blocked_at_node_cap": 14655,
+        "nodes_terminated_evicted": 3,
+        "fair_drains": 3,
+        "nodes_terminated_drained": 3
+      },
+      "sim_hours": 161.3
+    },
+    "fair, reaper 30 min": {
+      "config": {
+        "fairness_policy": "fair",
+        "node_sizing": "footprint",
+        "idle_reaper_minutes": 30,
+        "interruptible_enabled": false,
+        "seed": 1234
+      },
+      "jobs": 480,
+      "unfinished": 0,
+      "wait_minutes_overall": {
+        "count": 480,
+        "p50": 5.3,
+        "p90": 61.8,
+        "p95": 69.9,
+        "p99": 86.6,
+        "max": 89.0,
+        "within_10_min": 0.708
+      },
+      "wait_minutes_by_team": {
+        "forecast": {
+          "count": 64,
+          "p50": 0.0,
+          "p90": 6.5,
+          "p95": 7.3,
+          "p99": 7.5,
+          "max": 7.8,
+          "within_10_min": 1.0
+        },
+        "nlp": {
+          "count": 81,
+          "p50": 0.0,
+          "p90": 7.2,
+          "p95": 8.0,
+          "p99": 17.5,
+          "max": 20.7,
+          "within_10_min": 0.975
+        },
+        "platform": {
+          "count": 24,
+          "p50": 0.0,
+          "p90": 7.9,
+          "p95": 19.7,
+          "p99": 22.5,
+          "max": 22.7,
+          "within_10_min": 0.917
+        },
+        "speech": {
+          "count": 56,
+          "p50": 5.1,
+          "p90": 11.4,
+          "p95": 18.5,
+          "p99": 21.7,
+          "max": 23.1,
+          "within_10_min": 0.893
+        },
+        "vision": {
+          "count": 255,
+          "p50": 24.1,
+          "p90": 69.6,
+          "p95": 76.4,
+          "p99": 88.3,
+          "max": 89.0,
+          "within_10_min": 0.49
+        }
+      },
+      "wait_minutes_by_priority": {
+        "high": {
+          "count": 79,
+          "p50": 1.2,
+          "p90": 7.3,
+          "p95": 8.0,
+          "p99": 17.6,
+          "max": 20.7,
+          "within_10_min": 0.975
+        },
+        "normal": {
+          "count": 314,
+          "p50": 7.0,
+          "p90": 67.0,
+          "p95": 72.3,
+          "p99": 87.8,
+          "max": 89.0,
+          "within_10_min": 0.573
+        },
+        "low": {
+          "count": 87,
+          "p50": 0.0,
+          "p90": 7.2,
+          "p95": 7.7,
+          "p99": 31.5,
+          "max": 83.2,
+          "within_10_min": 0.954
+        }
+      },
+      "total_cost": 3512.84,
+      "cost_report": {
+        "window": {
+          "start": null,
+          "end": 1741548819.9032314
+        },
+        "total_cost": 3512.84,
+        "idle_cost": 1256.49,
+        "utilisation": 0.6423,
+        "by_cause": {
+          "busy": 2256.35,
+          "startup": 77.2,
+          "idle": 1170.78,
+          "minimum": 0.0,
+          "failed_launch": 8.5
+        },
+        "teams": [
+          {
+            "team": "speech",
+            "gpu_hours": 985.6,
+            "jobs_run": 56,
+            "cost": {
+              "busy": 1049.19,
+              "startup": 26.02,
+              "idle": 181.59,
+              "minimum": 0.0,
+              "failed_launch": 6.38
+            },
+            "total_cost": 1263.18,
+            "idle_cost": 213.99
+          },
+          {
+            "team": "nlp",
+            "gpu_hours": 369.317,
+            "jobs_run": 81,
+            "cost": {
+              "busy": 397.28,
+              "startup": 21.89,
+              "idle": 340.21,
+              "minimum": 0.0,
+              "failed_launch": 2.12
+            },
+            "total_cost": 761.51,
+            "idle_cost": 364.23
+          },
+          {
+            "team": "vision",
+            "gpu_hours": 381.417,
+            "jobs_run": 255,
+            "cost": {
+              "busy": 411.1,
+              "startup": 19.51,
+              "idle": 322.97,
+              "minimum": 0.0,
+              "failed_launch": 0.0
+            },
+            "total_cost": 753.58,
+            "idle_cost": 342.48
+          },
+          {
+            "team": "forecast",
+            "gpu_hours": 167.583,
+            "jobs_run": 64,
+            "cost": {
+              "busy": 182.25,
+              "startup": 7.08,
+              "idle": 179.17,
+              "minimum": 0.0,
+              "failed_launch": 0.0
+            },
+            "total_cost": 368.5,
+            "idle_cost": 186.25
+          },
+          {
+            "team": "platform",
+            "gpu_hours": 192.85,
+            "jobs_run": 24,
+            "cost": {
+              "busy": 216.53,
+              "startup": 2.7,
+              "idle": 146.84,
+              "minimum": 0.0,
+              "failed_launch": 0.0
+            },
+            "total_cost": 366.07,
+            "idle_cost": 149.54
+          }
+        ]
+      },
+      "stats": {
+        "jobs_submitted": 480,
+        "nodes_launched": 126,
+        "jobs_succeeded": 433,
+        "nodes_terminated_idle": 113,
+        "capacity_unavailable": 12,
+        "jobs_cancelled": 17,
+        "nodes_terminated_evicted": 6,
+        "jobs_failed": 30,
+        "launch_failed": 4,
+        "submit_deduplicated": 13,
+        "blocked_at_node_cap": 15778,
+        "fair_drains": 3,
+        "nodes_terminated_drained": 3
+      },
+      "sim_hours": 161.6
+    },
+    "fair, spot for low priority": {
+      "config": {
+        "fairness_policy": "fair",
+        "node_sizing": "footprint",
+        "idle_reaper_minutes": 2.0,
+        "interruptible_enabled": true,
+        "seed": 1234
+      },
+      "jobs": 480,
+      "unfinished": 0,
+      "wait_minutes_overall": {
+        "count": 480,
+        "p50": 6.1,
+        "p90": 57.7,
+        "p95": 65.2,
+        "p99": 70.3,
+        "max": 75.2,
+        "within_10_min": 0.715
+      },
+      "wait_minutes_by_team": {
+        "forecast": {
+          "count": 64,
+          "p50": 0.0,
+          "p90": 7.4,
+          "p95": 7.8,
+          "p99": 17.9,
+          "max": 22.8,
+          "within_10_min": 0.969
+        },
+        "nlp": {
+          "count": 81,
+          "p50": 4.8,
+          "p90": 7.2,
+          "p95": 7.6,
+          "p99": 7.8,
+          "max": 7.8,
+          "within_10_min": 1.0
+        },
+        "platform": {
+          "count": 24,
+          "p50": 0.7,
+          "p90": 6.8,
+          "p95": 10.1,
+          "p99": 11.5,
+          "max": 11.7,
+          "within_10_min": 0.917
+        },
+        "speech": {
+          "count": 56,
+          "p50": 5.9,
+          "p90": 19.8,
+          "p95": 23.1,
+          "p99": 26.6,
+          "max": 27.0,
+          "within_10_min": 0.857
+        },
+        "vision": {
+          "count": 255,
+          "p50": 7.8,
+          "p90": 64.9,
+          "p95": 68.5,
+          "p99": 72.5,
+          "max": 75.2,
+          "within_10_min": 0.51
+        }
+      },
+      "wait_minutes_by_priority": {
+        "high": {
+          "count": 79,
+          "p50": 4.6,
+          "p90": 7.2,
+          "p95": 7.6,
+          "p99": 7.8,
+          "max": 7.8,
+          "within_10_min": 1.0
+        },
+        "normal": {
+          "count": 314,
+          "p50": 7.0,
+          "p90": 62.3,
+          "p95": 67.5,
+          "p99": 70.4,
+          "max": 74.2,
+          "within_10_min": 0.586
+        },
+        "low": {
+          "count": 87,
+          "p50": 4.2,
+          "p90": 7.8,
+          "p95": 17.8,
+          "p99": 30.8,
+          "max": 75.2,
+          "within_10_min": 0.92
+        }
+      },
+      "total_cost": 3013.84,
+      "cost_report": {
+        "window": {
+          "start": null,
+          "end": 1741547118.3233428
+        },
+        "total_cost": 3013.83,
+        "idle_cost": 948.37,
+        "utilisation": 0.6853,
+        "by_cause": {
+          "busy": 2065.46,
+          "startup": 94.02,
+          "idle": 844.62,
+          "minimum": 0.62,
+          "failed_launch": 9.12
+        },
+        "teams": [
+          {
+            "team": "speech",
+            "gpu_hours": 985.6,
+            "jobs_run": 56,
+            "cost": {
+              "busy": 962.71,
+              "startup": 33.05,
+              "idle": 34.83,
+              "minimum": 0.0,
+              "failed_launch": 5.48
+            },
+            "total_cost": 1036.07,
+            "idle_cost": 73.36
+          },
+          {
+            "team": "vision",
+            "gpu_hours": 381.417,
+            "jobs_run": 255,
+            "cost": {
+              "busy": 374.75,
+              "startup": 23.03,
+              "idle": 258.59,
+              "minimum": 0.52,
+              "failed_launch": 2.12
+            },
+            "total_cost": 659.0,
+            "idle_cost": 284.25
+          },
+          {
+            "team": "nlp",
+            "gpu_hours": 369.317,
+            "jobs_run": 81,
+            "cost": {
+              "busy": 375.61,
+              "startup": 27.13,
+              "idle": 237.31,
+              "minimum": 0.04,
+              "failed_launch": 0.0
+            },
+            "total_cost": 640.09,
+            "idle_cost": 264.48
+          },
+          {
+            "team": "platform",
+            "gpu_hours": 192.85,
+            "jobs_run": 24,
+            "cost": {
+              "busy": 201.67,
+              "startup": 2.68,
+              "idle": 160.24,
+              "minimum": 0.06,
+              "failed_launch": 0.0
+            },
+            "total_cost": 364.65,
+            "idle_cost": 162.98
+          },
+          {
+            "team": "forecast",
+            "gpu_hours": 167.583,
+            "jobs_run": 64,
+            "cost": {
+              "busy": 150.72,
+              "startup": 8.13,
+              "idle": 153.65,
+              "minimum": 0.0,
+              "failed_launch": 1.52
+            },
+            "total_cost": 314.02,
+            "idle_cost": 163.3
+          }
+        ]
+      },
+      "stats": {
+        "jobs_submitted": 480,
+        "nodes_launched": 183,
+        "jobs_succeeded": 433,
+        "nodes_terminated_idle": 168,
+        "launch_failed": 8,
+        "jobs_cancelled": 17,
+        "jobs_failed": 30,
+        "submit_deduplicated": 13,
+        "blocked_at_node_cap": 15048,
+        "nodes_terminated_evicted": 4,
+        "fair_drains": 3,
+        "nodes_terminated_drained": 3,
+        "capacity_unavailable": 1
+      },
+      "sim_hours": 161.1
+    }
+  }
+}

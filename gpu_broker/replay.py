@@ -237,7 +237,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     if args.experiments:
         runs.update({
             "fair, smallest-node sizing": replace(base, node_sizing="smallest"),
-            "fair, reaper 2 min": replace(base, idle_reaper_minutes=2),
+            "fair, reaper 10 min": replace(base, idle_reaper_minutes=10),
             "fair, reaper 30 min": replace(base, idle_reaper_minutes=30),
             "fair, spot for low priority": replace(base, interruptible_enabled=True),
         })
