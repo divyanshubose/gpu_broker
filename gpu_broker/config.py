@@ -93,6 +93,10 @@ class Config:
     # "footprint": size new nodes to the team's running + waiting GPUs (default).
     # "smallest":  always the smallest node that fits the one job (naive baseline).
     node_sizing: str = "footprint"
+    # Below this many alive nodes, size only for waiting work (cheaper: fewer
+    # idle spare GPUs). At or above it slots are scarce, so also count what the
+    # team already runs. 0 = always count it. Chosen from the replay sweep.
+    footprint_min_alive_nodes: int = 0
 
     # --- idle reaper ---
     # A node with nothing running for longer than this is terminated. The reaper

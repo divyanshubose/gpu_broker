@@ -89,7 +89,8 @@ class Broker:
         self.store = store  # None = in-memory only (replay, most tests)
 
         self.jobs: Dict[str, Job] = {}
-        self.nodes: Dict[str, Node] = {}
+        self.nodes: Dict[str, Node] = {}      # every node ever (cost history)
+        self._alive: Dict[str, Node] = {}     # index of LAUNCHING/READY nodes
         self._by_client_key: Dict[str, str] = {}
         self._job_counter = 0
 
@@ -233,7 +234,7 @@ class Broker:
         )
 
     def alive_nodes(self) -> List[Node]:
-        return [n for n in self.nodes.values() if n.is_alive]
+        return list(self._alive.values())
 
     # ==================================================================
     # Scheduling
@@ -250,38 +251,39 @@ class Broker:
         self._flush()
 
     def _schedule_pass(self) -> None:
+        """One pass: every waiting job is considered exactly once, in policy order.
+
+        A job that cannot be placed now stays queued for the next pass (which
+        the next stimulus — a node ready, a job ending, a retry — will trigger).
+        """
         usage = self._team_gpus_in_use()
-        blocked: set = set()          # jobs we could not place this pass
+        pending = [j for j in self.jobs.values() if is_schedulable(j)]
+        alive = self.alive_nodes()
         launches_allowed = True       # flips off after a capacity failure
 
-        while True:
-            candidates = [
-                j for j in self.jobs.values() if is_schedulable(j) and j.id not in blocked
-            ]
-            job = pick_next_job(candidates, usage, self.config.fairness_policy)
-            if job is None:
-                return
+        while pending:
+            job = pick_next_job(pending, usage, self.config.fairness_policy)
+            pending.remove(job)
 
-            node = choose_node(job, self.nodes.values(), self.jobs, self.config)
+            node = choose_node(job, alive, self.jobs, self.config)
             if node is None and launches_allowed:
-                node, launches_allowed = self._try_launch_for(job, usage)
+                node, launches_allowed = self._try_launch_for(job, usage, pending)
+                alive = self.alive_nodes()  # a launch or an eviction changed the set
 
             if node is None:
-                blocked.add(job.id)
                 continue
-
             self._assign(job, node)
             usage[job.team] = usage.get(job.team, 0) + job.gpus
 
-    def _try_launch_for(self, job: Job, usage: Dict[str, int]):
+    def _try_launch_for(self, job: Job, usage: Dict[str, int], pending: List[Job]):
         """Launch a node for ``job``. Returns ``(node_or_None, launches_allowed)``."""
-        if len(self.alive_nodes()) >= self.config.max_nodes:
+        if len(self._alive) >= self.config.max_nodes:
             if not self._evict_one_idle_node():
                 self._maybe_start_fair_drain(job, usage)
                 self.stats["blocked_at_node_cap"] += 1
                 return None, True
 
-        node_type = self._size_node_for(job, usage)
+        node_type = self._size_node_for(job, usage, pending)
         interruptible = is_spot_eligible(job, self.config)
         try:
             node_id = self.provider.launch_node(node_type.name, interruptible=interruptible)
@@ -304,25 +306,29 @@ class Broker:
             launched_at=self.clock.now,
         )
         self.nodes[node_id] = node
+        self._alive[node_id] = node
         self.stats["nodes_launched"] += 1
         log.info("launched %s %s for team %s", node_id, node_type.name, job.team)
         return node, True
 
-    def _size_node_for(self, job: Job, usage: Dict[str, int]):
+    def _size_node_for(self, job: Job, usage: Dict[str, int], pending: List[Job]):
         if self.config.node_sizing == "smallest":
             return smallest_node_type_for(job.gpus)
-        waiting = sum(
-            j.gpus for j in self.jobs.values()
-            if j.team == job.team and is_schedulable(j)
-        )
-        return node_type_for_footprint(job.gpus, usage.get(job.team, 0) + waiting)
+        # This job plus the same team's other unplaced work in this pass.
+        waiting = job.gpus + sum(j.gpus for j in pending if j.team == job.team)
+        footprint = waiting
+        if len(self._alive) >= self.config.footprint_min_alive_nodes:
+            # Node slots are getting scarce: size for what the team already
+            # runs too, so a busy team packs onto fewer, bigger nodes.
+            footprint += usage.get(job.team, 0)
+        return node_type_for_footprint(job.gpus, footprint)
 
     def _maybe_start_fair_drain(self, job: Job, usage: Dict[str, int]) -> None:
         if self.config.fairness_policy != "fair":
             return
-        if any(n.draining_for == job.team for n in self.alive_nodes()):
+        if any(n.draining_for == job.team for n in self._alive.values()):
             return  # one drain per waiting team at a time is enough
-        victim = choose_drain_victim(job.team, job.gpus, self.nodes.values(), self.jobs, usage)
+        victim = choose_drain_victim(job.team, job.gpus, self._alive.values(), self.jobs, usage)
         if victim is None:
             return
         victim.draining_for = job.team
@@ -429,6 +435,7 @@ class Broker:
             return
         node.state = NodeState.FAILED
         node.terminated_at = self.clock.now
+        self._alive.pop(node_id, None)
         for job_id in list(node.reserved_job_ids):
             self.jobs[job_id].assigned_node_id = None
         node.reserved_job_ids.clear()
@@ -458,6 +465,7 @@ class Broker:
         node.reserved_job_ids.clear()
         node.state = NodeState.TERMINATED
         node.terminated_at = self.clock.now
+        self._alive.pop(node_id, None)
         self._cancel_idle_timer(node_id)
         self._dirty_nodes.add(node_id)
         self.stats["nodes_reclaimed"] += 1
@@ -506,7 +514,7 @@ class Broker:
     def _evict_one_idle_node(self) -> bool:
         """At the node cap, free a slot by terminating the longest-idle node."""
         idle = [
-            n for n in self.nodes.values()
+            n for n in self._alive.values()
             if n.state == NodeState.READY and n.idle_since is not None
         ]
         if not idle:
@@ -520,6 +528,7 @@ class Broker:
         node.state = NodeState.TERMINATED
         node.terminated_at = self.clock.now
         node.idle_since = None
+        self._alive.pop(node.id, None)
         self._cancel_idle_timer(node.id)
         self._dirty_nodes.add(node.id)
         self.stats[f"nodes_terminated_{reason}"] += 1
@@ -536,9 +545,8 @@ class Broker:
             j for j in self.jobs.values()
             if not j.is_terminal or j.id in self._dirty_jobs
         ]
-        nodes = [
-            n for n in self.nodes.values()
-            if n.is_alive or n.id in self._dirty_nodes
+        nodes = list(self._alive.values()) + [
+            self.nodes[nid] for nid in self._dirty_nodes if nid not in self._alive
         ]
         kv = {
             "clock_now": self.clock.now,
@@ -575,6 +583,7 @@ class Broker:
         broker.stats.update(kv.get("stats", {}))
         broker.jobs = {j.id: j for j in state["jobs"]}
         broker.nodes = {n.id: n for n in state["nodes"]}
+        broker._alive = {n.id: n for n in broker.nodes.values() if n.is_alive}
         broker._by_client_key = {
             j.client_key: j.id for j in broker.jobs.values() if j.client_key is not None
         }
@@ -589,7 +598,7 @@ class Broker:
         for job in self.jobs.values():
             if job.state == JobState.RUNNING and job.expected_end_at is not None:
                 self._arm_completion(job)
-        for node in self.nodes.values():
+        for node in list(self._alive.values()):
             if node.state != NodeState.READY:
                 continue
             if node.draining_for is not None and not node.running_job_ids:
