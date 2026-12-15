@@ -95,13 +95,16 @@ class Config:
     node_sizing: str = "footprint"
     # Below this many alive nodes, size only for waiting work (cheaper: fewer
     # idle spare GPUs). At or above it slots are scarce, so also count what the
-    # team already runs. 0 = always count it. Chosen from the replay sweep.
-    footprint_min_alive_nodes: int = 0
+    # team already runs. 0 = always count it. 5 (half the cap) was chosen from
+    # the replay sweep: 6% cheaper than 0 with the same waits; 7+ hurt waits.
+    footprint_min_alive_nodes: int = 5
 
     # --- idle reaper ---
     # A node with nothing running for longer than this is terminated. The reaper
     # is event-driven (a timer per idle node), so there is no polling interval.
-    idle_reaper_minutes: float = 10.0
+    # 2 min was cheapest in the replay sweep (2/5/10 min x 3 seeds) with no worse
+    # waits: warm nodes rarely got reused after more than a couple of minutes.
+    idle_reaper_minutes: float = 2.0
 
     # --- provider realism ---
     max_nodes: int = 10                     # hard cap on simultaneously-alive nodes

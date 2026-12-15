@@ -12,12 +12,21 @@ from .conftest import MIN
 
 def test_footprint_sizing_packs_a_burst_onto_few_nodes(make_broker):
     """A burst of 1-GPU jobs must not burn one 10-node slot per job."""
-    b = make_broker(node_sizing="footprint")
+    b = make_broker(node_sizing="footprint", footprint_min_alive_nodes=0)
     for _ in range(5):
         b.submit_job("vision", 1, 30)
     # job1 -> gpu-s; job2 sees the team already holds 1 GPU -> gpu-m, and
     # jobs 3-5 reserve the rest of that gpu-m while it launches.
     assert sorted(n.node_type for n in b.nodes.values()) == ["gpu-m", "gpu-s"]
+
+
+def test_footprint_counts_running_work_only_once_slots_are_scarce(make_broker):
+    """Below the threshold a busy team's next node is sized for waiting work only."""
+    b = make_broker(footprint_min_alive_nodes=2)
+    b.submit_job("vision", 1, 30)             # 0 alive -> sized for 1 GPU: gpu-s
+    b.submit_job("vision", 1, 30)             # 1 alive -> still waiting-only: gpu-s
+    b.submit_job("vision", 1, 30)             # 2 alive -> counts the 2 in use: gpu-m
+    assert [n.node_type for n in b.nodes.values()] == ["gpu-s", "gpu-s", "gpu-m"]
 
 
 def test_smallest_sizing_baseline_uses_a_node_per_job(make_broker):
