@@ -45,6 +45,10 @@ class _ProviderNode:
     became_ready_at: Optional[float] = None
     terminated_at: Optional[float] = None
     failed: bool = False
+    # The fate decided at launch, kept so the timers can be re-armed on restart.
+    scheduled_ready_at: Optional[float] = None
+    scheduled_fail_at: Optional[float] = None
+    scheduled_reclaim_at: Optional[float] = None
 
     @property
     def alive(self) -> bool:
@@ -104,15 +108,10 @@ class FakeProvider:
         # Decide this node's fate now and schedule it on the clock.
         if self._decide_never_ready():
             # Stuck launch: declared failed after the launch timeout. Still billed.
-            self.clock.after(
-                self.config.launch_timeout_sec,
-                lambda: self._fail_launch(node_id),
-            )
+            pnode.scheduled_fail_at = self.clock.now + self.config.launch_timeout_sec
         else:
-            self.clock.after(
-                self._ready_delay_sec(),
-                lambda: self._become_ready(node_id),
-            )
+            pnode.scheduled_ready_at = self.clock.now + self._ready_delay_sec()
+        self._arm(pnode)
         return node_id
 
     def terminate_node(self, node_id: str) -> None:
@@ -192,13 +191,81 @@ class FakeProvider:
         delay = self._decide_reclaim_delay_sec()
         if delay is None:
             return
-        node_id = pnode.id
-        # Give 2 minutes' notice, then take it back. We model the notice as the
-        # time the broker learns of it; the broker starts draining immediately.
-        self.clock.after(
-            delay + self.config.interruptible_notice_sec,
-            lambda: self._reclaim(node_id),
+        # The provider warns 2 minutes ahead, then takes the node back.
+        pnode.scheduled_reclaim_at = (
+            self.clock.now + delay + self.config.interruptible_notice_sec
         )
+        self._arm(pnode)
+
+    def _arm(self, pnode: _ProviderNode) -> None:
+        """Put this node's next pending transition on the clock."""
+        node_id = pnode.id
+        if pnode.terminated_at is not None or pnode.failed:
+            return
+        if not pnode.ready:
+            if pnode.scheduled_fail_at is not None:
+                self.clock.at(pnode.scheduled_fail_at, lambda: self._fail_launch(node_id))
+            elif pnode.scheduled_ready_at is not None:
+                self.clock.at(pnode.scheduled_ready_at, lambda: self._become_ready(node_id))
+        elif pnode.scheduled_reclaim_at is not None:
+            self.clock.at(pnode.scheduled_reclaim_at, lambda: self._reclaim(node_id))
+
+    # ------------------------------------------------------------------
+    # Persistence (restart safety)
+    # ------------------------------------------------------------------
+    def to_record(self) -> dict:
+        """Everything needed to bring the fake cloud back exactly as it was."""
+        version, internal, gauss = self.rng.getstate()
+        return {
+            "counter": self._counter,
+            "burst_until": None if self._burst_until == float("-inf") else self._burst_until,
+            "rng_state": [version, list(internal), gauss],
+            "nodes": [
+                {
+                    "id": n.id,
+                    "node_type": n.node_type.name,
+                    "interruptible": n.interruptible,
+                    "launched_at": n.launched_at,
+                    "ready": n.ready,
+                    "became_ready_at": n.became_ready_at,
+                    "terminated_at": n.terminated_at,
+                    "failed": n.failed,
+                    "scheduled_ready_at": n.scheduled_ready_at,
+                    "scheduled_fail_at": n.scheduled_fail_at,
+                    "scheduled_reclaim_at": n.scheduled_reclaim_at,
+                }
+                for n in self._nodes.values()
+            ],
+        }
+
+    def restore(self, record: dict) -> None:
+        """Reload state saved by :meth:`to_record` and re-arm pending transitions.
+
+        Nodes that were alive before the restart are still alive (and billing):
+        the cloud does not stop because our service did.
+        """
+        self._counter = record["counter"]
+        burst = record.get("burst_until")
+        self._burst_until = float("-inf") if burst is None else burst
+        version, internal, gauss = record["rng_state"]
+        self.rng.setstate((version, tuple(internal), gauss))
+        self._nodes = {}
+        for r in record["nodes"]:
+            pnode = _ProviderNode(
+                id=r["id"],
+                node_type=NODE_TYPES[r["node_type"]],
+                interruptible=r["interruptible"],
+                launched_at=r["launched_at"],
+                ready=r["ready"],
+                became_ready_at=r["became_ready_at"],
+                terminated_at=r["terminated_at"],
+                failed=r["failed"],
+                scheduled_ready_at=r["scheduled_ready_at"],
+                scheduled_fail_at=r["scheduled_fail_at"],
+                scheduled_reclaim_at=r["scheduled_reclaim_at"],
+            )
+            self._nodes[pnode.id] = pnode
+            self._arm(pnode)
 
     # ------------------------------------------------------------------
     # Random decisions — isolated so tests can force specific scenarios
